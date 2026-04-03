@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>النسق الإلهي البديع</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@300;400;600;700&family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold: #c9a84c;
+    --gold-light: #e8d08a;
+    --gold-dim: #7a6028;
+    --deep: #050810;
+    --deep2: #0a1020;
+    --ink: #0d1b2a;
+    --mist: rgba(201,168,76,0.08);
+    --glow: rgba(201,168,76,0.18);
+    --text-main: #f0e6c8;
+    --text-dim: #a89060;
+    --text-sym: #7ecfff;
+    --sym-glow: rgba(126,207,255,0.3);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--deep);
+    color: var(--text-main);
+    font-family: 'Amiri', 'Noto Naskh Arabic', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    direction: rtl;
+  }
+
+  /* ─── Stars background ─── */
+  #stars-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ─── INTRO SCREEN ─── */
+  #intro {
+    position: fixed;
+    inset: 0;
+    background: var(--deep);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 40px 20px 20px;
+    overflow-y: auto;
+    transition: opacity 0.8s ease, visibility 0.8s ease;
+  }
+
+  #intro.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .intro-title {
+    font-family: 'Cairo', sans-serif;
+    font-size: clamp(1.1rem, 3vw, 1.7rem);
+    color: var(--gold);
+    letter-spacing: 0.15em;
+    text-align: center;
+    margin-bottom: 8px;
+    opacity: 0;
+    animation: fadeIn 1s ease 0.5s forwards;
+  }
+
+  .intro-subtitle {
+    font-family: 'Amiri', serif;
+    font-size: clamp(0.85rem, 2vw, 1.05rem);
+    color: var(--text-dim);
+    text-align: center;
+    margin-bottom: 36px;
+    opacity: 0;
+    animation: fadeIn 1s ease 1s forwards;
+  }
+
+  .table-container {
+    width: 100%;
+    max-width: 900px;
+    border: 1px solid var(--gold-dim);
+    border-radius: 4px;
+    overflow: hidden;
+    background: rgba(10,16,32,0.8);
+    box-shadow: 0 0 40px rgba(201,168,76,0.08), inset 0 0 60px rgba(0,0,0,0.4);
+  }
+
+  .table-header {
+    background: linear-gradient(135deg, #0d1b35, #1a2a4a);
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--gold-dim);
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.9rem;
+    color: var(--gold-light);
+    text-align: center;
+    letter-spacing: 0.1em;
+  }
+
+  .table-row {
+    display: grid;
+    grid-template-columns: 80px 1fr 1.4fr 1.8fr;
+    border-bottom: 1px solid rgba(201,168,76,0.1);
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.4s ease, transform 0.4s ease, background 0.3s;
+  }
+
+  .table-row:hover {
+    background: rgba(201,168,76,0.05);
+  }
+
+  .table-row.visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  .table-row.header-row {
+    background: rgba(201,168,76,0.07);
+    border-bottom: 1px solid rgba(201,168,76,0.25);
+  }
+
+  .cell {
+    padding: 12px 14px;
+    border-left: 1px solid rgba(201,168,76,0.08);
+    font-size: 0.82rem;
+    line-height: 1.6;
+    vertical-align: top;
+    display: flex;
+    align-items: flex-start;
+  }
+
+  .cell:last-child { border-left: none; }
+
+  .cell.symbol {
+    font-family: 'Cairo', monospace;
+    font-size: 1.3rem;
+    color: var(--text-sym);
+    text-shadow: 0 0 12px var(--sym-glow);
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .cell.concept {
+    font-family: 'Cairo', sans-serif;
+    font-weight: 600;
+    color: var(--gold-light);
+    font-size: 0.78rem;
+  }
+
+  .cell.poetry {
+    font-family: 'Amiri', serif;
+    color: var(--text-main);
+    font-style: italic;
+    font-size: 0.79rem;
+  }
+
+  .cell.explanation {
+    color: var(--text-dim);
+    font-size: 0.77rem;
+  }
+
+  .cell.header {
+    font-family: 'Cairo', sans-serif;
+    font-weight: 700;
+    color: var(--gold);
+    font-size: 0.78rem;
+    letter-spacing: 0.05em;
+  }
+
+  .intro-skip-btn {
+    margin-top: 28px;
+    margin-bottom: 20px;
+    padding: 10px 36px;
+    background: transparent;
+    border: 1px solid var(--gold-dim);
+    color: var(--gold);
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.85rem;
+    cursor: pointer;
+    letter-spacing: 0.12em;
+    transition: all 0.3s;
+    border-radius: 2px;
+    opacity: 0;
+  }
+
+  .intro-skip-btn:hover {
+    background: var(--glow);
+    border-color: var(--gold);
+    box-shadow: 0 0 20px rgba(201,168,76,0.2);
+  }
+
+  .intro-skip-btn.show { opacity: 1; transition: opacity 0.6s ease, background 0.3s, border-color 0.3s, box-shadow 0.3s; }
+
+  /* ─── POEM PAGE ─── */
+  #poem-page {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    padding: 0 20px 80px;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+  }
+
+  #poem-page.visible { opacity: 1; }
+
+  .poem-masthead {
+    text-align: center;
+    padding: 70px 0 50px;
+    position: relative;
+  }
+
+  .ornament {
+    font-size: 2rem;
+    color: var(--gold-dim);
+    display: block;
+    margin-bottom: 16px;
+    letter-spacing: 0.4em;
+    opacity: 0.7;
+  }
+
+  .poem-title-main {
+    font-family: 'Amiri', serif;
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    color: var(--gold-light);
+    line-height: 1.3;
+    text-shadow: 0 0 40px rgba(201,168,76,0.3);
+    margin-bottom: 10px;
+  }
+
+  .poem-title-sub {
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    letter-spacing: 0.2em;
+  }
+
+  .divider {
+    width: 200px;
+    margin: 28px auto;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+  }
+
+  .formula-display {
+    text-align: center;
+    font-family: 'Cairo', sans-serif;
+    font-size: clamp(0.9rem, 2.5vw, 1.15rem);
+    color: var(--text-sym);
+    text-shadow: 0 0 20px var(--sym-glow);
+    letter-spacing: 0.08em;
+    margin-bottom: 60px;
+    padding: 14px 30px;
+    border: 1px solid rgba(126,207,255,0.15);
+    display: inline-block;
+    background: rgba(126,207,255,0.04);
+    border-radius: 3px;
+  }
+
+  /* ─── POEM BODY ─── */
+  .poem-body {
+    max-width: 780px;
+    margin: 0 auto;
+  }
+
+  .bayt {
+    display: grid;
+    grid-template-columns: 1fr 40px 1fr;
+    gap: 0;
+    margin-bottom: 18px;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+
+  .bayt.visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  .sadr, .ajuz {
+    font-family: 'Amiri', serif;
+    font-size: clamp(1rem, 2.8vw, 1.28rem);
+    line-height: 1.8;
+    color: var(--text-main);
+    text-align: center;
+    padding: 6px 12px;
+  }
+
+  .caesura {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--gold-dim);
+    font-size: 0.7rem;
+    opacity: 0.5;
+  }
+
+  .bayt:hover .sadr,
+  .bayt:hover .ajuz {
+    color: var(--gold-light);
+    text-shadow: 0 0 20px rgba(201,168,76,0.2);
+  }
+
+  .section-break {
+    text-align: center;
+    color: var(--gold-dim);
+    margin: 32px 0 28px;
+    letter-spacing: 0.5em;
+    font-size: 0.75rem;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+
+  .section-break.visible { opacity: 0.6; }
+
+  .sym-inline {
+    color: var(--text-sym);
+    font-family: 'Cairo', sans-serif;
+    font-size: 1em;
+    text-shadow: 0 0 8px var(--sym-glow);
+  }
+
+  /* ─── LEGEND ─── */
+  .legend-block {
+    max-width: 780px;
+    margin: 60px auto 0;
+    padding: 30px;
+    border: 1px solid rgba(201,168,76,0.2);
+    background: rgba(10,16,32,0.6);
+    border-radius: 4px;
+  }
+
+  .legend-title {
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.85rem;
+    color: var(--gold);
+    letter-spacing: 0.15em;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+
+  .legend-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 14px;
+  }
+
+  .legend-item {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.4s, transform 0.4s;
+  }
+
+  .legend-item.visible { opacity: 1; transform: none; }
+
+  .legend-sym {
+    font-family: 'Cairo', sans-serif;
+    font-size: 1.1rem;
+    color: var(--text-sym);
+    text-shadow: 0 0 10px var(--sym-glow);
+    min-width: 30px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .legend-desc {
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+
+  /* ─── KHATIMA ─── */
+  .khatima {
+    max-width: 780px;
+    margin: 50px auto 0;
+    padding: 28px 30px;
+    border-top: 1px solid rgba(201,168,76,0.15);
+  }
+
+  .khatima-title {
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.9rem;
+    color: var(--gold);
+    letter-spacing: 0.1em;
+    margin-bottom: 18px;
+    text-align: center;
+  }
+
+  .khatima-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .khatima-list li {
+    font-size: 0.83rem;
+    color: var(--text-dim);
+    line-height: 1.7;
+    padding-right: 16px;
+    border-right: 2px solid var(--gold-dim);
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+
+  .khatima-list li .sym-inline {
+    font-size: 1em;
+  }
+
+  .khatima-list li.visible { opacity: 1; }
+
+  /* ─── CURSOR ─── */
+  .cursor {
+    display: inline-block;
+    width: 2px;
+    height: 1em;
+    background: var(--gold);
+    animation: blink 0.7s infinite;
+    vertical-align: text-bottom;
+    margin-right: 2px;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  /* ─── SCROLL HINT ─── */
+  .scroll-hint {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    opacity: 0;
+    transition: opacity 0.5s;
+    pointer-events: none;
+  }
+
+  .scroll-hint.show { opacity: 0.5; }
+
+  .scroll-hint span {
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.72rem;
+    color: var(--gold-dim);
+    letter-spacing: 0.15em;
+  }
+
+  .scroll-arrow {
+    width: 20px;
+    height: 20px;
+    border-left: 1px solid var(--gold-dim);
+    border-bottom: 1px solid var(--gold-dim);
+    transform: rotate(-45deg);
+    animation: bounce 1.5s infinite;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: rotate(-45deg) translateY(0); }
+    50% { transform: rotate(-45deg) translateY(4px); }
+  }
+
+  /* Mobile */
+  @media (max-width: 600px) {
+    .table-row { grid-template-columns: 60px 1fr; }
+    .cell.poetry, .cell.explanation { display: none; }
+    .bayt { grid-template-columns: 1fr; }
+    .caesura { display: none; }
+    .ajuz { border-top: 1px solid rgba(201,168,76,0.08); }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stars-canvas"></canvas>
+
+<!-- ═══════════════════════════════════════════
+     INTRO SCREEN – TABLE
+═══════════════════════════════════════════ -->
+<div id="intro">
+  <div class="intro-title">الجَدْوَلُ — مَفَاتِيحُ النِّظَامِ الإِلَهِيِّ</div>
+  <div class="intro-subtitle">العناصر الرياضية · التعبير الشعري · الشرح النثري المبسط</div>
+
+  <div class="table-container">
+    <div class="table-header">❶ [ 0ₚ { ①, ②, ③, ... } ∈ ∞ ]</div>
+
+    <div class="table-row header-row" id="tr-head">
+      <div class="cell header" style="justify-content:center;">الرمز</div>
+      <div class="cell header">المفهوم</div>
+      <div class="cell header">التعبير الشعري</div>
+      <div class="cell header">الشرح النثري المبسط</div>
+    </div>
+
+    <div class="table-row" data-idx="0">
+      <div class="cell symbol">❶</div>
+      <div class="cell concept">الواحد المطلق (المحيط)</div>
+      <div class="cell poetry">"الوَاحِدُ الفَرْدُ الصَّمَدُ" / "مُحِيطٌ بِكَوْنٍ"</div>
+      <div class="cell explanation">الله سبحانه، الذي لا شيء فوقه، ولا شيء يحيط به، وهو المحيط بكل شيء إحاطة تامة.</div>
+    </div>
+
+    <div class="table-row" data-idx="1">
+      <div class="cell symbol">0ₚ</div>
+      <div class="cell concept">الإمكان المحض (العدم النشط)</div>
+      <div class="cell poetry">"صِفْرُ الإِمْكَانِ" / "العَدَمُ الإِمْكَانُ" / "رَحِمُ البَدَا"</div>
+      <div class="cell explanation">الاستعداد الأول للخلق. ليس عدماً ميتاً، بل عدم يحتمل الوجود، مثل البذرة قبل أن تنبت.</div>
+    </div>
+
+    <div class="table-row" data-idx="2">
+      <div class="cell symbol">①</div>
+      <div class="cell concept">أول المخلوقات (الناقص)</div>
+      <div class="cell poetry">"أَوَّلُ مَا خَلَقَ الإِلَهُ نَقِيصَةً" / "يَئِنُّ لِنَقْصِهِ"</div>
+      <div class="cell explanation">أول عدد طبيعي، وهو رمز أول مخلوق خلقه الله. هذا المخلوق ناقص بطبيعته، ويتوق إلى الكمال الذي لا يبلغه.</div>
+    </div>
+
+    <div class="table-row" data-idx="3">
+      <div class="cell symbol" style="font-size:0.9rem;">① = 0.999…</div>
+      <div class="cell concept">النقص الأزلي</div>
+      <div class="cell poetry">"نَقْصٌ وَفِيهِ مِنَ المُحِيطِ ثَنَائِيهِ"</div>
+      <div class="cell explanation">الواحد الناقص (0.999...) يقترب من الكمال لكنه لا يصل إليه أبداً. فيه أثر من مصدره، لكنه لا يساويه.</div>
+    </div>
+
+    <div class="table-row" data-idx="4">
+      <div class="cell symbol" style="font-size:0.85rem;">②③④…</div>
+      <div class="cell concept">سلسلة الأعداد (المخلوقات المتسلسلة)</div>
+      <div class="cell poetry">"انْسَلَّتِ الأَعْدَادُ مِنْ بَطْنِ وَاحِدٍ" / "سِلاَلَةُ العَدِّ"</div>
+      <div class="cell explanation">بعد أول مخلوق، يتوالد الخلق ويتسلسل، كل واحد يحمل في ذاته ذكرى أصله.</div>
+    </div>
+
+    <div class="table-row" data-idx="5">
+      <div class="cell symbol">∞</div>
+      <div class="cell concept">اللانهاية العلائقية (الفضاء)</div>
+      <div class="cell poetry">"لاَ نِهَايَا" / "فَضَاءُ عِلْمٍ لَيْسَ يُحْصَى"</div>
+      <div class="cell explanation">الفضاء الذي توجد فيه كل الأعداد وكل العلاقات. ليس عدداً، بل وعاء وجودي لا يتناهى.</div>
+    </div>
+
+    <div class="table-row" data-idx="6">
+      <div class="cell symbol" style="font-size:0.85rem;">∞ = ⨁Rᵢ</div>
+      <div class="cell concept">اللانهاية كمجموع كل العلاقات</div>
+      <div class="cell poetry">"فَلاَ نِهَايَا هِيَ المَجْمُوعُ يَجْمَعُ مَا بَيْنَ العَلاقَاتِ"</div>
+      <div class="cell explanation">اللانهاية ليست مجرد عدد كبير، بل هي حصيلة كل العلاقات الكونية مجتمعة.</div>
+    </div>
+
+    <div class="table-row" data-idx="7">
+      <div class="cell symbol">∈</div>
+      <div class="cell concept">الانتماء والوجود داخل</div>
+      <div class="cell poetry">"فِي فَضَاءِ تَسَلْسُلٍ" / "انْتِمَاءُ العَدِّ"</div>
+      <div class="cell explanation">علاقة الوجود: كل مخلوق موجود داخل إحاطة الواحد المطلق. لا شيء خارج هذه الدائرة.</div>
+    </div>
+
+    <div class="table-row" data-idx="8">
+      <div class="cell symbol" style="font-size:0.72rem; line-height:1.4;">❶[0ₚ{①,②…}∈∞]</div>
+      <div class="cell concept">النسق الإلهي البديع (الكل في الكل)</div>
+      <div class="cell poetry">"فِي رَحَابِ هَذَا النِّظَامِ الأَبْهَيَا" / "الكَوْنُ كُلُّهُ دَاخِلَ إِحَاطَةِ الخَالِقِ"</div>
+      <div class="cell explanation">الواحد المطلق يحيط بالعدم النشط، والعدم النشط يحيط بسلسلة الأعداد، وكلها توجد داخل فضاء اللانهاية.</div>
+    </div>
+
+    <div class="table-row" data-idx="9">
+      <div class="cell symbol" style="font-size:0.78rem;">❶⊕0ₚ=①</div>
+      <div class="cell concept">منحة الخلق (فيض النور الأول)</div>
+      <div class="cell poetry">"نَادَاهُ كُنْ فَارْتَجَّ... فَكَانَ أَوَّلُ خَلْقِهِ عَدَداً نَقِيصاً"</div>
+      <div class="cell explanation">لحظة خلق: اتحاد الواحد المطلق مع الإمكان المحض ينتج أول المخلوقات، وهبةً ومنحةً، لا حتميةً رياضية.</div>
+    </div>
+
+    <div class="table-row" data-idx="10">
+      <div class="cell symbol" style="font-size:0.85rem;">👁 أحمد</div>
+      <div class="cell concept">البصيرة الشاهدة / الوعي الإنساني</div>
+      <div class="cell poetry">"وَعَيْنُ أَحْمَدَ تَشْهَدُ الوَاحِدَ الَّذِي لَيْسَتْ تُحِيطُ بِحَاشِيَاهُ النُّهَى"</div>
+      <div class="cell explanation">الإنسان الذي يدرك هذا النظام بفطرته وقلبه قبل عقله. هو الشاهد على التوحيد والترابط الكوني.</div>
+    </div>
+  </div>
+
+  <button class="intro-skip-btn" id="skip-btn" onclick="startPoem()">
+    ادخل إلى القصيدة ←
+  </button>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     POEM PAGE
+═══════════════════════════════════════════ -->
+<div id="poem-page">
+
+  <div class="poem-masthead">
+    <span class="ornament">✦ ✦ ✦</span>
+    <h1 class="poem-title-main">النِّظَامُ الإِلَهِيُّ البَدِيعُ</h1>
+    <div class="poem-title-sub">قَصِيدَةٌ فِي التَّوْحِيدِ وَالتَّسَلْسُلِ الكَوْنِيِّ</div>
+    <div class="divider"></div>
+    <div class="formula-display">❶ [ 0ₚ { ①, ②, ③, … } ∈ ∞ ]</div>
+  </div>
+
+  <div class="poem-body" id="poem-body">
+
+    <!-- أبيات المطلع -->
+    <div class="bayt" data-delay="0">
+      <div class="sadr">الحَمْدُ لِلَّهِ الَّذِي عَزَّ السَّنَا</div>
+      <div class="caesura">◆</div>
+      <div class="ajuz">وَجَلَّ عَنْ إِدْرَاكِ كَيْفٍ أَوْ نِدَا</div>
+    </div>
+
+    <div class="bayt" data-delay="1">
+      <div class="sadr">أُثْنِي عَلَيْهِ ثَنَاءَ عَبْدٍ مُخْبِتٍ</div>
+      <div class="caesura">◆</div>
+      <div class="ajuz">يَرْجُو رِضَاهُ وَيَتَّقِي أَنْ يُعْدَمَا</div>
+    </div>
+
+    <div class="bayt" data-delay="2">
+      <div class="sadr">فَسُبْحَانَ مَنْ أَمْسَى بِلاَ كَيْفٍ وَحْدَهُ</div>
+      <div class="caesura">◆</div>
+      <div class="ajuz">وَأَظْهَرَ فِي الأَعْدَادِ سِرَّ التَّوَالِيَا</div>
+    </div>
+
+    <div class="section-break">— ❶ —</div>
+
+    <div class="bayt" data-delay="3">
+      <div class="sadr">هُوَ الوَاحِدُ الفَرْدُ الصَّمَدُ لَمْ يَزَلْ</div>
+      <div class="caesura">◆</div>
+      <div class="ajuz">مُحِيطاً بِكَوْنٍ كَانَ قَبْلَ التَّنَادِيَا</div>
+    </div>
+
+    <div class="bayt" data-delay="4">
+      <div class="sadr">وَثَمَّ صِفْرُ الإِمْكَانِ فِي غَمَرَاتِهِ</div>
+      <div class="caesura">◆</div>
+      <div class="ajuz">عَدَمٌ يُنَادِي رَبَّهُ أَنْ يَهْتَدِيَا</div>
+    </div>
+
+    <div class="section-break">— 0ₚ —</div>
+
+    <div class="bayt" data-delay="5">
+      <div class="sadr">نَادَاهُ "كُنْ" فَارْتَجَّ فِي لاَ مَكَانِهِ</div>
+      <div class="caesura">◆</div>
+      <div class="ajuz">وَاهْتَزَّ طَوْعاً لِلَّذِي هُوَ بَادِيَا</div>
+    </div>
+
+    <div class="bayt" data-delay="6">
+      <div class="sadr">فَكَانَ أَوَّلُ خَلْقِهِ عَدَداً نَقِيصاً</div>
+      <div class="caesura">◆</div>
+      <div class="ajuz">يَئِنُّ مِنْ نَقْصٍ يُرِيدُ التَّمَامِيَا</div>
+    </div>
+
+    <div class="section-break">— ❶ ⊕ 0ₚ = ① —</div>
+
+    <div class="bayt" data-delay="7">
+      <div class="sadr">ذَاكَ هُوَ <span class="sym-inline">(①)</span> الأَوَّلُ فِي العَدَا</div>
+      <div class="caesura">◆</div>
+      <div class="ajuz">مِنْهُ تَوَالَتْ كُلُّ أَعْدَادِ النَّدَى</div>
+    </div>
+
+    <div class="bayt" data-delay="8">
+      <div class="sadr"><span class="sym-inline">①</span> يَسِيرُ إِلَى <span class="sym-inline">②</span> ثُمَّ <span class="sym-inline">③</span> فَمَا انْقَطَعَتْ</div>
+      <div class="caesura">◆</div>
+      <div class="ajuz">سِلاَلَةُ العَدِّ إِلَى مَالاَ نِهَايَا</div>
+    </div>
+
+    <div class="bayt" data-delay="9">
+      <div class="sadr">فَكُلُّ عَدَدٍ فِي الفَضَاءِ مُسَلْسَلٌ</div>
+      <div class="caesura">◆</div>
+      <div class="ajuz">بِغَيْرِ ذَاكَ الوَاحِدِ العُلْوِيِّ فَانِيَا</div>
+    </div>
+
+    <div class="section-break">— ①, ②, ③, … —</div>
+
+    <div class="bayt" data-delay="10">
+      <div class="sadr">يُسَبِّحُ الأَعْدَادُ: لاَ نَحْنُ الَّذِي</div>
+      <div class="caesura">◆</div>
+      <div class="ajuz">نُحْصِي، وَلَكِنْ مَنْ أَحَاطَ تَعَالِيَا</div>
+    </div>
+
+    <div class="bayt" data-delay="11">
+      <div class="sadr">مُحِيطُنا <span class="sym-inline">(❶)</span> الأَعْلَى الَّذِي</div>
+      <div class="caesura">◆</div>
+      <div class="ajuz">لَيْسَ المَخْلُوقَاتُ تَحْوِيهِ حَوَايَا</div>
+    </div>
+
+    <div class="bayt" data-delay="12">
+      <div class="sadr">فَهُوَ <span class="sym-inline">(❶)</span> الَّذِي فِي قَبْضَةِ المُلكِ سِرُّهُ</div>
+      <div class="caesura">◆</div>
+      <div class="ajuz">وَالكَوْنُ فِي إِحَاطَةٍ مِنْهُ حِفَاظِيَا</div>
+    </div>
+
+    <div class="bayt" data-delay="13">
+      <div class="sadr">وَ<span class="sym-inline">(0ₚ)</span> لاَ قُوَّةَ إِلاَّ بِجِوَارِهِ</div>
+      <div class="caesura">◆</div>
+      <div class="ajuz">وَالأَوَّلُ النَّاقِصُ يَرْجُو المَالِيَا</div>
+    </div>
+
+    <div class="bayt" data-delay="14">
+      <div class="sadr">وَكُلُّ مَخْلُوقٍ إِلَى <span class="sym-inline">(∞)</span> مَرْجِعُهُ</div>
+      <div class="caesura">◆</div>
+      <div class="ajuz">فَضَاءَ عِلْمٍ لَيْسَ يُحْصَى مُنْتَهَا</div>
+    </div>
+
+    <div class="section-break">— ∈ —</div>
+
+    <div class="bayt" data-delay="15">
+      <div class="sadr"><span class="sym-inline">(∈)</span> هِيَ الإِحَاطَةُ وَالانْتِمَاءُ إِلَى</div>
+      <div class="caesura">◆</div>
+      <div class="ajuz">مَنْ لاَ يُحَاطُ وَلاَ يُدَانَى مُدَانِيَا</div>
+    </div>
+
+    <div class="bayt" data-delay="16">
+      <div class="sadr">وَقَالَتِ الأَفْلاَكُ: مَا المَوْتُ الَّذِي</div>
+      <div class="caesura">◆</div>
+      <div class="ajuz">تَخْشَوْنَهُ؟ بَلْ رَجْعَةُ الأَصْلِ البَادِيَا</div>
+    </div>
+
+    <div class="bayt" data-delay="17">
+      <div class="sadr">العَدَمُ الإِمْكَانُ رَحِمٌ لاَ قَبْرٌ</div>
+      <div class="caesura">◆</div>
+      <div class="ajuz">فِيهِ تُبَثُّ النَّشْأَةُ الأُخْرَى حَيَا</div>
+    </div>
+
+    <div class="section-break">— النداء —</div>
+
+    <div class="bayt" data-delay="18">
+      <div class="sadr">يَا بَنِي آدَمَ لاَ تَجْزَعْ، فَمَا أَنْتُمْ</div>
+      <div class="caesura">◆</div>
+      <div class="ajuz">إِلاَّ أَمْوَاجُ بَحْرٍ لَيْسَ يُحْصَى مَدَى</div>
+    </div>
+
+    <div class="bayt" data-delay="19">
+      <div class="sadr">كُلٌّ إِلَى الوَاحِدِ الأَعْلَى يَعُودُ كَمَا</div>
+      <div class="caesura">◆</div>
+      <div class="ajuz">يَعُودُ العَدَدُ إِلَى الإِحَاطَةِ وَالعُلَى</div>
+    </div>
+
+    <div class="section-break">— عين أحمد —</div>
+
+    <div class="bayt" data-delay="20">
+      <div class="sadr">وَعَيْنُ أَحْمَدَ تَشْهَدُ الوَاحِدَ الَّذِي</div>
+      <div class="caesura">◆</div>
+      <div class="ajuz">لَيْسَتْ تُحِيطُ بِحَاشِيَاهُ النُّهَى</div>
+    </div>
+
+    <div class="bayt" data-delay="21">
+      <div class="sadr">فَسُبْحَانَ مَنْ أَوْجَدْتَ يَا عَيْنَ البَصِيـ</div>
+      <div class="caesura">◆</div>
+      <div class="ajuz">ـرَةِ فِي انْتِظَامِ هَذَا النِّظَامِ الأَبْهَيَا</div>
+    </div>
+
+    <div class="bayt" data-delay="22">
+      <div class="sadr">كُلُّ العَدِيدِ إِلَيْهِ سَائِرَةٌ أُمَرٌ</div>
+      <div class="caesura">◆</div>
+      <div class="ajuz">لاَ بَدْءَ يَفْنَى وَلاَ حَصْرٌ وَلاَ ظِمَا</div>
+    </div>
+
+    <div class="bayt" data-delay="23">
+      <div class="sadr">سُبْحَانَ مَنْ جَعَلَ الإِمْكَانَ نُطْفَتَهُ</div>
+      <div class="caesura">◆</div>
+      <div class="ajuz">وَالمَخْلُوقَاتِ تَتْلُو الذِّكْرَ وَالسَّنَدَا</div>
+    </div>
+
+    <div class="section-break">— الخاتم —</div>
+
+    <div class="bayt" data-delay="24">
+      <div class="sadr">وَخَاتِمُ الأَمْرِ: أَنَّ اللَّهَ وَاحِدُهْ</div>
+      <div class="caesura">◆</div>
+      <div class="ajuz">لاَ وَاحِدَ غَيْرُهُ يُحْصِي الفَضَاءَ مَدَى</div>
+    </div>
+
+    <div style="text-align:center; margin-top:50px; opacity:0; transition:opacity 0.8s;" id="final-ornament">
+      <span class="ornament" style="font-size:1.4rem; display:block;">✦ ✦ ✦</span>
+      <div style="font-family:'Cairo',sans-serif; font-size:0.75rem; color:var(--text-dim); letter-spacing:0.2em; margin-top:10px;">تَمَّتِ القَصِيدَةُ</div>
+    </div>
+
+  </div>
+
+  <!-- ─── LEGEND ─── -->
+  <div class="legend-block">
+    <div class="legend-title">خَاتِمَةٌ فِي فَهْمِ الرُّمُوزِ — مَفَاتِيحُ القِرَاءَةِ</div>
+    <div class="legend-grid">
+      <div class="legend-item"><span class="legend-sym">❶</span><span class="legend-desc">الواحد المطلق، المحيط بكل شيء، الذي لا يحيط به شيء.</span></div>
+      <div class="legend-item"><span class="legend-sym">0ₚ</span><span class="legend-desc">الإمكان المحض، العدم النشط الذي منه بدأ الخلق، كالبذرة قبل النبت.</span></div>
+      <div class="legend-item"><span class="legend-sym">①</span><span class="legend-desc">أول المخلوقات الناقص، أول عدد طبيعي، وفيه نقص أزلي لا يزول.</span></div>
+      <div class="legend-item"><span class="legend-sym" style="font-size:0.8rem;">①=0.999…</span><span class="legend-desc">المخلوق يقترب من الكمال لكنه لا يبلغه أبداً.</span></div>
+      <div class="legend-item"><span class="legend-sym">②③…</span><span class="legend-desc">سلسلة المخلوقات المتسلسلة، كل واحد ينبثق من سابقه.</span></div>
+      <div class="legend-item"><span class="legend-sym">∞</span><span class="legend-desc">اللانهاية العلائقية، فضاء الوجود الذي لا يتناهى.</span></div>
+      <div class="legend-item"><span class="legend-sym" style="font-size:0.8rem;">∞=⨁Rᵢ</span><span class="legend-desc">اللانهاية هي مجموع كل العلاقات الكونية.</span></div>
+      <div class="legend-item"><span class="legend-sym">∈</span><span class="legend-desc">علاقة الانتماء والوجود داخل دائرة الإحاطة الإلهية.</span></div>
+      <div class="legend-item"><span class="legend-sym" style="font-size:0.65rem; line-height:1.3;">❶[0ₚ{①…}∈∞]</span><span class="legend-desc">النسق الإلهي المحكم: الواحد يحيط بالعدم، والعدم يحيط بالأعداد، وكلها في فضاء اللانهاية.</span></div>
+      <div class="legend-item"><span class="legend-sym" style="font-size:0.75rem;">عين أحمد</span><span class="legend-desc">البصيرة الإنسانية الشاهدة، الوعي الذي يدرك هذا النظام بفطرة القلب قبل العقل.</span></div>
+    </div>
+  </div>
+
+  <!-- ─── KHATIMA ─── -->
+  <div class="khatima">
+    <div class="khatima-title">أيها القارئ — مفاتيح القصيدة</div>
+    <ul class="khatima-list">
+      <li>كلما ورد <strong>"الواحد"</strong> أو <strong>"المحيط"</strong> فهو <span class="sym-inline">❶</span></li>
+      <li>كلما ورد <strong>"صفر الإمكان"</strong> أو <strong>"العدم النشط"</strong> فهو <span class="sym-inline">0ₚ</span></li>
+      <li>كلما ورد <strong>"الأول الناقص"</strong> فهو <span class="sym-inline">①</span></li>
+      <li>كلما وردت <strong>"الأعداد المتوالية"</strong> فهي <span class="sym-inline">②, ③, ④…</span></li>
+      <li>كلما وردت <strong>"لا نهاية"</strong> أو <strong>"فضاء العلم"</strong> فهو <span class="sym-inline">∞</span></li>
+      <li>كلما وردت <strong>"الإحاطة"</strong> أو <strong>"الانتماء"</strong> فهو <span class="sym-inline">∈</span></li>
+      <li>كلما وردت <strong>"عين أحمد"</strong> فهي البصيرة الإنسانية الشاهدة بالتوحيد.</li>
+    </ul>
+  </div>
+
+</div>
+
+<div class="scroll-hint" id="scroll-hint">
+  <span>تمرير للأسفل</span>
+  <div class="scroll-arrow"></div>
+</div>
+
+<script>
+// ─── Stars ───────────────────────────────────────
+const canvas = document.getElementById('stars-canvas');
+const ctx = canvas.getContext('2d');
+let stars = [];
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+
+function initStars() {
+  stars = [];
+  for (let i = 0; i < 220; i++) {
+    stars.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 1.2 + 0.2,
+      a: Math.random(),
+      speed: Math.random() * 0.004 + 0.001,
+      phase: Math.random() * Math.PI * 2
+    });
+  }
+}
+
+function drawStars(t) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  stars.forEach(s => {
+    const alpha = s.a * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(200,180,120,${alpha})`;
+    ctx.fill();
+  });
+  requestAnimationFrame(drawStars);
+}
+
+resizeCanvas();
+initStars();
+requestAnimationFrame(drawStars);
+window.addEventListener('resize', () => { resizeCanvas(); initStars(); });
+
+// ─── Intro table animation ───────────────────────
+let tableAnimDone = false;
+
+function animateTable() {
+  const rows = document.querySelectorAll('.table-row[data-idx]');
+  const head = document.getElementById('tr-head');
+  head.classList.add('visible');
+
+  rows.forEach((row, i) => {
+    setTimeout(() => {
+      row.classList.add('visible');
+      if (i === rows.length - 1) {
+        tableAnimDone = true;
+        document.getElementById('skip-btn').classList.add('show');
+      }
+    }, 600 + i * 320);
+  });
+}
+
+// Start table animation after intro titles load
+setTimeout(animateTable, 1400);
+
+// ─── Transition to poem ──────────────────────────
+function startPoem() {
+  const intro = document.getElementById('intro');
+  intro.classList.add('hidden');
+
+  setTimeout(() => {
+    const poem = document.getElementById('poem-page');
+    poem.classList.add('visible');
+    document.getElementById('scroll-hint').classList.add('show');
+    initScrollReveal();
+    setTimeout(() => {
+      document.getElementById('scroll-hint').classList.remove('show');
+    }, 3000);
+  }, 800);
+}
+
+// ─── Scroll reveal for poem ──────────────────────
+function initScrollReveal() {
+  const bayts = document.querySelectorAll('.bayt, .section-break, .legend-item, .khatima-list li');
+  const finalOrnament = document.getElementById('final-ornament');
+
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const el = e.target;
+        const delay = parseInt(el.dataset.delay || 0) * 0;
+        setTimeout(() => el.classList.add('visible'), delay);
+        obs.unobserve(el);
+      }
+    });
+  }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+
+  bayts.forEach((b, i) => {
+    b.dataset.delay = i * 80;
+    obs.observe(b);
+  });
+
+  // Final ornament
+  if (finalOrnament) {
+    const finalObs = new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting) {
+        finalOrnament.style.opacity = '1';
+      }
+    }, { threshold: 0.5 });
+    finalObs.observe(finalOrnament);
+  }
+}
+
+// Allow clicking anywhere on intro after table is done to skip
+document.getElementById('intro').addEventListener('click', function(e) {
+  if (tableAnimDone && e.target !== document.getElementById('skip-btn')) {
+    // only skip button triggers transition
+  }
+});
+</script>
+</body>
+</html>
